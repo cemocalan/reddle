@@ -113,7 +113,8 @@ struct PhoneSheet: View {
     p.waitUntilExit()
     guard p.terminationStatus == 0 else {
       let why = String(decoding: e, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-      throw ReddleError(why.hasPrefix("reddle: ") ? String(why.dropFirst(9)) : why.isEmpty ? "Couldn\u{2019}t turn this on" : why)
+      let name = "reddle: "
+      throw ReddleError(why.hasPrefix(name) ? String(why.dropFirst(name.count)) : why.isEmpty ? "Couldn\u{2019}t turn this on" : why)
     }
     return try JSONDecoder().decode(Answer.self, from: d)
   }

@@ -125,7 +125,7 @@ extension Store {
     let hid = try db.insert(
       "INSERT INTO handoff (version_id, scope, note_ids, dir, author, created_at) VALUES (?,?,?,?,?,?)",
       [num(versionId, "version"), scope, Store.text(notes.map(\.id)), "", author, t])
-    let dir = handoffDir.appendingPathComponent("h\(hid)-\(ws.project.slug)-\(slugify(ws.version.name))")
+    let dir = handoffDir.appendingPathComponent("h\(hid)-\(slugify(ws.project.slug))-\(slugify(ws.version.name))")
     let images = dir.appendingPathComponent("images")
     do {
       try FileManager.default.createDirectory(at: images, withIntermediateDirectories: true)

@@ -536,6 +536,11 @@ public final class Store {
           if clear, field != "sort" { try db.run("UPDATE \(table) SET \(field) = NULL WHERE id = ?", [id]); continue }
           guard let n = Double(value) else { throw ReddleError("\(field) must be a number") }
           try db.run("UPDATE \(table) SET \(field) = ? WHERE id = ?", [n, id])
+        case "slug":
+          // Handoff folders are named after it.
+          let slug = slugify(value)
+          guard !slug.isEmpty else { throw ReddleError("slug needs letters or numbers in it") }
+          try db.run("UPDATE project SET slug = ? WHERE id = ?", [slug, id])
         case "tags":
           let tags = value.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
           try db.run("UPDATE screen SET tags = ? WHERE id = ?", [Store.text(tags), id])

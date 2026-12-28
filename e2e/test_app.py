@@ -637,7 +637,8 @@ def test_connect_iphone(a):
     phone = lambda: json.loads(a.cli("phone", "--json"))
     def open_(): a.do("menu", title="Connect iPhone…"); a.until(lambda s: s["sheet"], "the sheet"); time.sleep(1.2); return a.do("state")["sheetSize"][1]
     def shut(): a.key("\x1b", code=ESC); a.until(lambda s: not s["sheet"], "the sheet to close")
-    state(https=False); h = open_(); a.key("\r", code=RETURN); a.until(lambda s: s["sheetSize"][1] > h, "the reason why not"); eq(phone()["on"], False); shut()
+    state(https=False); h = open_(); a.key("\r", code=RETURN); a.until(lambda s: s["sheetSize"][1] > h, "the reason why not"); eq(phone()["on"], False)
+    said = [w for _, w, *_ in a.ax()]; assert any(w.startswith("Turn on HTTPS certificates in Tailscale") for w in said), said; shut()
     state(); eq(open_(), h); a.key("\r", code=RETURN); a.until(lambda s: s["sheetSize"][1] > h + 100, "the code to scan", 15); eq(phone()["address"], "https://mac.tail1.ts.net:8444")
     a.key("\r", code=RETURN); a.until(lambda s: not s["sheet"], "Return to close it"); assert open_() > h + 100; shut()
     # Tailscale is gone while it is turned off here. The way on is to turn off again, never on.

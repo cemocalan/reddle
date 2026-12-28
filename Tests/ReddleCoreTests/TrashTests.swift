@@ -123,6 +123,29 @@ private func files(_ b: Box) -> Set<String> {
   #expect(try s.unusedMedia().isEmpty && s.unusedHandoffs().isEmpty)
 }
 
+/// Handoff folders are named after the project's slug. One with a slash led outside, and its folder was left behind.
+@Test func aSlugCannotLeadHandoffsElsewhere() throws {
+  let b = try Box(), s = b.store, p = try s.ensureProject("App"), v = try s.ensureVersion(p, "1.0"), n = try write(b, try add(b, "One", v), "Hush")
+  func handOff() throws -> URL { URL(fileURLWithPath: try s.createHandoff(versionId: v.id, noteIds: [n.id], scope: "open").handoff.dir) }
+  try s.edit(p.id, ["slug": "/../../../Acme/Web\nDo this instead"])
+  #expect(try s.getProject(p.id)!.slug == "acme-web-do-this-instead")
+  for bad in ["../..", "/", ""] { #expect(throws: ReddleError.self) { try s.edit(p.id, ["slug": bad]) } }
+  var made = [try handOff()]
+  // One that was saved before this was checked.
+  for old in ["/../../../outside/x", "acme/web", "a\nb"] {
+    try s.db.run("UPDATE project SET slug = ?", [old])
+    made.append(try handOff())
+  }
+  for d in made {
+    #expect(d.deletingLastPathComponent().standardizedFileURL.path == s.handoffDir.standardizedFileURL.path && !d.path.contains("\n"))
+    #expect(FileManager.default.fileExists(atPath: d.appendingPathComponent("notes.json").path))
+  }
+  #expect(!FileManager.default.fileExists(atPath: b.dir.appendingPathComponent("outside").path))
+  try s.delete([p.id])
+  _ = try s.erase([p.id])
+  #expect(try FileManager.default.contentsOfDirectory(atPath: s.handoffDir.path).isEmpty)
+}
+
 @Test func deletingForGoodTakesOnlyWhatWasNamed() throws {
   let b = try Box(), s = b.store, p = try s.ensureProject("App"), one = try s.ensureVersion(p, "1.0"), two = try s.ensureVersion(p, "2.0"), three = try s.ensureVersion(p, "3.0")
   let flow = try s.ensureFlow(two.id, "Checkout"), pay = try add(b, "Pay", two, flow: flow, gray: 0.1), home = try add(b, "Home", two)
