@@ -1,0 +1,33 @@
+# Swift, Xcode and local release output
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcarchive/
+*.dSYM/
+dist/
+.tmp/
+.release/
+.DS_Store
+__pycache__/
+*.log
+
+# Development signing and machine-specific settings
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+*.pem
+*.key
+*.cer
+*.mobileprovision
+*.provisionprofile
+*.ipa
+*.keychain-db
+
+# Review libraries and exports created inside a checkout
+.reddle/
+*.sqlite
+*.sqlite-*

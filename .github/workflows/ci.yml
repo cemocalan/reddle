@@ -1,0 +1,37 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and run Swift tests
+        run: |
+          swift build
+          swift test
+      - name: Test the CLI and iPhone service with local fixtures
+        run: |
+          python3 e2e/test_worktrees.py
+          python3 e2e/test_phone.py
+      - name: Package the Mac app and test installation in temporary folders
+        run: |
+          scripts/package.sh
+          python3 e2e/test_install.py
+      - name: Build for the iPhone simulator
+        run: scripts/ios.sh

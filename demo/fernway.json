@@ -1,0 +1,29 @@
+{
+  "project": "Fernway",
+  "version": "2.4.0",
+  "projectDescription": "Sample project. A made-up app for booking small places to stay.",
+  "flows": [
+    { "name": "Sign up", "description": "From first launch to a verified email.", "screens": [
+      { "key": "welcome", "title": "Welcome", "capture": "shots/01-welcome.png", "device": "iPhone 17", "source": "app/welcome/Welcome.tsx", "links": [{ "to": "email", "label": "Get started" }] },
+      { "key": "email", "title": "Email", "capture": "shots/02-email.png", "device": "iPhone 17", "source": "app/signup/Email.tsx", "links": [{ "to": "email-valid", "label": "Continue" }] },
+      { "key": "email-valid", "kind": "decision", "title": "Valid address?", "links": [{ "to": "email-error", "label": "no" }, { "to": "code", "label": "yes" }] },
+      { "key": "email-error", "title": "Email", "state": "error", "capture": "shots/03-email-error.png", "device": "iPhone 17", "source": "app/signup/Email.tsx",
+        "elements": [
+          { "label": "Email field", "source": "app/signup/Email.tsx:31", "selector": "email-input", "x": 0.06, "y": 0.206, "w": 0.88, "h": 0.064 },
+          { "label": "Error message", "source": "app/signup/Email.tsx:38", "selector": "email-error", "x": 0.06, "y": 0.294, "w": 0.5, "h": 0.03 },
+          { "label": "Continue button", "source": "app/signup/Email.tsx:52", "selector": "email-continue", "x": 0.06, "y": 0.885, "w": 0.88, "h": 0.064 } ] },
+      { "key": "code", "title": "Code", "capture": "shots/04-code.png", "device": "iPhone 17", "source": "app/signup/Code.tsx", "links": [{ "to": "explore", "label": "Verify" }] } ] },
+    { "name": "Find a stay", "description": "Search, results and the stay page.", "screens": [
+      { "key": "explore", "title": "Explore", "capture": "shots/05-explore.png", "device": "iPhone 17", "source": "app/explore/Explore.tsx", "links": [{ "to": "search-open", "label": "tap search" }, { "to": "stay", "label": "tap a stay" }] },
+      { "key": "search-open", "title": "Search opening", "capture": "shots/search-open.mp4", "device": "iPhone 17", "source": "app/explore/SearchSheet.tsx", "links": ["explore-empty"] },
+      { "key": "explore-empty", "title": "Explore", "state": "no results", "capture": "shots/06-explore-empty.png", "device": "iPhone 17", "source": "app/explore/Empty.tsx" },
+      { "key": "stay", "title": "Stay", "capture": "shots/07-stay.png", "device": "iPhone 17", "source": "app/stay/Stay.tsx", "links": [{ "to": "pay", "label": "Reserve" }] } ] },
+    { "name": "Book", "description": "Paying, and what happens when the bank says no.", "screens": [
+      { "key": "pay", "title": "Confirm and pay", "capture": "shots/08-pay.png", "device": "iPhone 17", "source": "app/book/Pay.tsx", "links": [{ "to": "booked", "label": "paid" }, { "to": "pay-declined", "label": "declined" }] },
+      { "key": "pay-declined", "title": "Confirm and pay", "state": "card declined", "capture": "shots/09-declined.png", "device": "iPhone 17", "source": "app/book/Pay.tsx", "links": [{ "to": "pay", "label": "Try again" }] },
+      { "key": "booked", "title": "Booked", "capture": "shots/10-booked.png", "device": "iPhone 17", "source": "app/book/Booked.tsx" } ] },
+    { "name": "Web", "description": "The site and the host dashboard.", "screens": [
+      { "key": "web-home", "title": "Home page", "capture": "shots/web-home.png", "device": "Web, 1280 wide", "source": "web/pages/index.tsx" },
+      { "key": "host-today", "title": "Host dashboard", "capture": "shots/host-today.png", "device": "Web, 1440 wide", "source": "web/pages/host/today.tsx" } ] }
+  ]
+}
